@@ -26,8 +26,9 @@ jobs:
 
       - name: Accept Android SDK licenses
         run: |
-          yes | sdkmanager --licenses
-          yes | sdkmanager --licenses --sdk_root=${ANDROID_SDK_ROOT}
+          # Use the ANDROID_SDK_ROOT from the runner
+          yes | $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager --licenses
+          yes | $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager --licenses --sdk_root=$ANDROID_SDK_ROOT
 
       - name: Cache Gradle packages
         uses: actions/cache@v4
