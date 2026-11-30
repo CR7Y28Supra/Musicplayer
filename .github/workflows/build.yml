@@ -24,14 +24,10 @@ jobs:
           java-version: '21'
           cache: gradle
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: |
-            platforms;android-34
-            build-tools;34.0.0
-            platform-tools
-          accept-android-sdk-licenses: true
+      - name: Accept Android SDK licenses
+        run: |
+          yes | sdkmanager --licenses
+          yes | sdkmanager --licenses --sdk_root=${ANDROID_SDK_ROOT}
 
       - name: Cache Gradle packages
         uses: actions/cache@v4
