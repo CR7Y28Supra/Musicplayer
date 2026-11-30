@@ -7,12 +7,12 @@ plugins {
 
 android {
     namespace = "com.example.musicplayer"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.example.musicplayer"
         minSdk = 24
-        targetSdk = 34
+        targetSdk = 35
         versionCode = 1
         versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -90,7 +90,7 @@ dependencies {
     implementation("androidx.compose.runtime:runtime-livedata")
     implementation("androidx.compose.runtime:runtime-rxjava3")
 
-    // Accompanist (permissions, system UI controller) - insets merged into systemuicontroller
+    // Accompanist (permissions, system UI controller)
     implementation("com.google.accompanist:accompanist-permissions:$accompanist_version")
     implementation("com.google.accompanist:accompanist-systemuicontroller:$accompanist_version")
 
