@@ -90,10 +90,9 @@ dependencies {
     implementation("androidx.compose.runtime:runtime-livedata")
     implementation("androidx.compose.runtime:runtime-rxjava3")
 
-    // Accompanist (permissions, system UI controller, etc.)
+    // Accompanist (permissions, system UI controller) - insets merged into systemuicontroller
     implementation("com.google.accompanist:accompanist-permissions:$accompanist_version")
     implementation("com.google.accompanist:accompanist-systemuicontroller:$accompanist_version")
-    implementation("com.google.accompanist:accompanist-insets:$accompanist_version")
 
     // Image Loading (Coil)
     implementation("io.coil-kt:coil-compose:$coil_version")
