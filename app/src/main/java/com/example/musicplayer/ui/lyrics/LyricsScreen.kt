@@ -147,13 +147,13 @@ fun LyricsContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(if (isCurrent) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface),
-                elevation = if (isCurrent) androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 4.dp) else androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 1.dp)
+                elevation = if (isCurrent) 4.dp else 1.dp
             ) {
                 Text(
                     text = if (line.text.isEmpty()) "♪" else line.text,
                     style = MaterialTheme.typography.bodyLarge.copy(
                         color = textColor,
-                        fontWeight = fontWeight
+                        fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal
                     ),
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(16.dp)
