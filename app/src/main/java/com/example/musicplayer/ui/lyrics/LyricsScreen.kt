@@ -137,7 +137,7 @@ fun LyricsContent(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         reverseLayout = false
     ) {
-        itemsIndexed(lyrics.lines) { index, line ->
+        itemsIndexed(lyrics.lines) { index: Int, line: LyricsViewModel.LyricsLine ->
             val isCurrent = index == currentLineIndex
             val textColor = if (isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
             val fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal
