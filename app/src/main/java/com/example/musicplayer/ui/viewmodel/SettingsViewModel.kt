@@ -17,7 +17,7 @@ class SettingsViewModel @Inject constructor(
     private val repository: MusicRepository
 ) : ViewModel() {
 
-    private val _theme = MutableStateFlow(0) // 0 = system, 1 = light, 2 = dark
+    private val _theme = MutableStateFlow(0)
     private val _sections = MutableStateFlow<List<SettingsSectionData>>(buildSections())
 
     val uiState: StateFlow<SettingsUiState> = combine(_theme, _sections) { theme, sections ->
@@ -30,8 +30,8 @@ class SettingsViewModel @Inject constructor(
                 title = "Appearance",
                 items = listOf(
                     SettingsItemData(
-                        icon = R.drawable.ic_music_note,
-                        title = stringResourceSync(R.string.settings_theme),
+                        icon = 0,
+                        title = "Theme",
                         subtitle = "Choose app theme",
                         trailing = { ThemeSelector(currentTheme = _theme.value, onThemeChange = { _theme.value = it }) }
                     )
@@ -41,22 +41,22 @@ class SettingsViewModel @Inject constructor(
                 title = "Playback",
                 items = listOf(
                     SettingsItemData(
-                        icon = R.drawable.ic_music_note,
-                        title = stringResourceSync(R.string.equalizer),
+                        icon = 0,
+                        title = "Equalizer",
                         subtitle = "Adjust audio frequencies",
-                        onClick = { /* navigate to equalizer */ }
+                        onClick = { }
                     ),
                     SettingsItemData(
-                        icon = R.drawable.ic_music_note,
-                        title = stringResourceSync(R.string.sleep_timer),
+                        icon = 0,
+                        title = "Sleep Timer",
                         subtitle = "Stop playback after set time",
-                        onClick = { /* navigate to sleep timer */ }
+                        onClick = { }
                     ),
                     SettingsItemData(
-                        icon = R.drawable.ic_music_note,
-                        title = stringResourceSync(R.string.lyrics),
+                        icon = 0,
+                        title = "Lyrics",
                         subtitle = "View synchronized lyrics",
-                        onClick = { /* navigate to lyrics */ }
+                        onClick = { }
                     )
                 )
             ),
@@ -64,10 +64,10 @@ class SettingsViewModel @Inject constructor(
                 title = "Downloads",
                 items = listOf(
                     SettingsItemData(
-                        icon = R.drawable.ic_music_note,
-                        title = stringResourceSync(R.string.settings_downloads),
+                        icon = 0,
+                        title = "Downloads",
                         subtitle = "Manage downloaded music",
-                        onClick = { /* navigate to downloads */ }
+                        onClick = { }
                     )
                 )
             ),
@@ -75,10 +75,10 @@ class SettingsViewModel @Inject constructor(
                 title = "About",
                 items = listOf(
                     SettingsItemData(
-                        icon = R.drawable.ic_music_note,
-                        title = stringResourceSync(R.string.settings_about),
+                        icon = 0,
+                        title = "About",
                         subtitle = "Version 1.0.0",
-                        onClick = { /* show about dialog */ }
+                        onClick = { }
                     )
                 )
             )
@@ -93,18 +93,4 @@ class SettingsViewModel @Inject constructor(
         val theme: Int = 0,
         val sections: List<SettingsSectionData> = emptyList()
     )
-}
-
-// Helper function to get string resources from ViewModel
-// In a real app, you'd pass Context or use a different approach
-fun stringResourceSync(@Suppress("UNUSED_PARAMETER") id: Int): String {
-    return when (id) {
-        R.string.settings_theme -> "Theme"
-        R.string.equalizer -> "Equalizer"
-        R.string.sleep_timer -> "Sleep Timer"
-        R.string.lyrics -> "Lyrics"
-        R.string.settings_downloads -> "Downloads"
-        R.string.settings_about -> "About"
-        else -> ""
-    }
 }

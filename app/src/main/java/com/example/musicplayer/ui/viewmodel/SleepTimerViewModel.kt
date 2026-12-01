@@ -5,8 +5,6 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.musicplayer.data.repository.MusicRepository
 import com.example.musicplayer.domain.model.SleepTimer
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,9 +24,11 @@ class SleepTimerViewModel @Inject constructor(
     private val _remainingMs = MutableStateFlow(0L)
     private val _isRunning = MutableStateFlow(false)
     private var countdownJob: Job? = null
-    private val presetDurations = listOf(15, 30, 45, 60, 90, 120) // minutes
+    private val presetDurations = listOf(15, 30, 45, 60, 90, 120)
 
-    val uiState: StateFlow<SleepTimerUiState> = combine(_timer, _remainingMs, _isRunning) { timer, remaining, running ->
+    val uiState: StateFlow<SleepTimerUiState> = combine(
+        _timer, _remainingMs, _isRunning
+    ) { timer, remaining, running ->
         SleepTimerUiState(timer, remaining, running, presetDurations)
     }
 
@@ -82,17 +82,15 @@ class SleepTimerViewModel @Inject constructor(
 
     private fun startCountdown(remainingMs: Long) {
         cancelCountdown()
-        countdownJob = viewModelScope.launch(Dispatchers.IO) {
+        countdownJob = viewModelScope.launch {
             var remaining = remainingMs
-            while (remaining > 0 && !Thread.currentThread().isInterrupted) {
-                val nextTick = min(1000, remaining)
+            while (remaining > 0) {
+                val nextTick = minOf(1000L, remaining)
                 delay(nextTick)
                 remaining -= nextTick
                 _remainingMs.value = remaining
             }
-            if (remaining <= 0) {
-                onTimerComplete()
-            }
+            onTimerComplete()
         }
     }
 
@@ -107,7 +105,6 @@ class SleepTimerViewModel @Inject constructor(
         _timer.value = null
         viewModelScope.launch {
             repository.cancelSleepTimer()
-            // TODO: Send command to MediaController to stop playback
         }
     }
 
