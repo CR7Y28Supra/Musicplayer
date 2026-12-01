@@ -1,6 +1,6 @@
 package com.example.musicplayer.ui.player
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -279,6 +279,7 @@ fun QueueBottomSheet(
                     ListItem(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .clickable { onItemClick(index) }
                             .background(if (index == currentIndex) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface),
                         leading = {
                             if (index == currentIndex) {
@@ -298,8 +299,7 @@ fun QueueBottomSheet(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (index == currentIndex) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                        },
-                        onClick = { onItemClick(index) }
+                        }
                     )
                     Divider(modifier = Modifier.padding(start = 72.dp, end = 16.dp))
                 }
