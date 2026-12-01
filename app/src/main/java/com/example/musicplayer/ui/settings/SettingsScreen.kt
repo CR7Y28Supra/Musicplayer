@@ -204,18 +204,17 @@ fun ThemeSelector(currentTheme: Int, onThemeChange: (Int) -> Unit) {
         2 to stringResource(R.string.settings_dark)
     )
 
-    SegmentedButton(
-        selectedIndex = currentTheme,
-        onIndexChange = onThemeChange,
+    Row(
         modifier = Modifier.padding(16.dp),
-        singleChoice = true
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         options.forEachIndexed { index, (_, label) ->
-            SegmentedButtonDefaults.Item(
-                label = { Text(label) },
-                selected = index == currentTheme,
-                onClick = { onThemeChange(index) }
-            )
+            OutlinedButton(
+                onClick = { onThemeChange(index) },
+                enabled = index != currentTheme
+            ) {
+                Text(label)
+            }
         }
     }
 }
