@@ -42,10 +42,11 @@ import com.example.musicplayer.ui.theme.Theme
 import com.example.musicplayer.ui.viewmodel.PlayerViewModel
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Equalizer
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Lyrics
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.QueueMusic
@@ -54,7 +55,6 @@ import androidx.compose.material.icons.filled.RepeatOne
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
-import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.ExperimentalMaterial3Api
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -167,9 +167,9 @@ fun PlayerScreen(
                     horizontalArrangement = Arrangement.spacedBy(24.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(onClick = { }) { Icon(Icons.Default.Equalizer, contentDescription = stringResource(R.string.equalizer)) }
-                    IconButton(onClick = { }) { Icon(Icons.Default.Timer, contentDescription = stringResource(R.string.sleep_timer)) }
-                    IconButton(onClick = { }) { Icon(Icons.Default.Lyrics, contentDescription = stringResource(R.string.lyrics)) }
+                    IconButton(onClick = { }) { Icon(Icons.Default.Add, contentDescription = stringResource(R.string.equalizer)) }
+                    IconButton(onClick = { }) { Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.sleep_timer)) }
+                    IconButton(onClick = { }) { Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.lyrics)) }
                     IconButton(onClick = { viewModel.toggleFavorite() }) {
                         Icon(if (uiState.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder, contentDescription = if (uiState.isFavorite) stringResource(R.string.remove_from_favorites) else stringResource(R.string.add_to_favorites), tint = if (uiState.isFavorite) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
                     }
