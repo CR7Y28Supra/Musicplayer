@@ -91,7 +91,7 @@ data class Playlist(
             name = name,
             description = description,
             artworkUrl = artworkUrl,
-            trackIds = kotlinx.serialization.json.Json.encodeToString(trackIds),
+            trackIds = kotlinx.serialization.json.Json.encodeToString(kotlinx.serialization.builtins.ListSerializer(kotlinx.serialization.builtins.StringSerializer()), trackIds),
             dateCreated = dateCreated,
             dateModified = dateModified,
             isSmart = isSmart,
@@ -102,7 +102,7 @@ data class Playlist(
     companion object {
         fun fromEntity(
             entity: com.example.musicplayer.data.database.PlaylistEntity,
-            trackIds: List<String> = kotlinx.serialization.json.Json.decodeFromString(entity.trackIds)
+            trackIds = kotlinx.serialization.json.Json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(kotlinx.serialization.builtins.StringSerializer()), entity.trackIds)
         ): Playlist {
             return Playlist(
                 id = entity.id,
@@ -130,7 +130,7 @@ data class EqualizerPreset(
         return com.example.musicplayer.data.database.EqualizerPresetEntity(
             id = id,
             name = name,
-            bands = kotlinx.serialization.json.Json.encodeToString(bands),
+            bands = kotlinx.serialization.json.Json.encodeToString(kotlinx.serialization.builtins.ListSerializer(kotlinx.serialization.builtins.FloatSerializer()), bands.toList()),
             isSystem = isSystem
         )
     }
@@ -140,7 +140,7 @@ data class EqualizerPreset(
             return EqualizerPreset(
                 id = entity.id,
                 name = entity.name,
-                bands = kotlinx.serialization.json.Json.decodeFromString(entity.bands),
+                bands = kotlinx.serialization.json.Json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(kotlinx.serialization.builtins.FloatSerializer()), entity.bands).toFloatArray(),
                 isSystem = entity.isSystem
             )
         }
