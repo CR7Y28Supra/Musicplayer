@@ -22,6 +22,38 @@ object DatabaseModule {
 
     @Provides
     @Singleton
+    fun provideTrackDao(db: MusicDatabase) = db.trackDao()
+
+    @Provides
+    @Singleton
+    fun providePlaylistDao(db: MusicDatabase) = db.playlistDao()
+
+    @Provides
+    @Singleton
+    fun provideRecentlyPlayedDao(db: MusicDatabase) = db.recentlyPlayedDao()
+
+    @Provides
+    @Singleton
+    fun provideFavoriteDao(db: MusicDatabase) = db.favoriteDao()
+
+    @Provides
+    @Singleton
+    fun provideEqualizerPresetDao(db: MusicDatabase) = db.equalizerPresetDao()
+
+    @Provides
+    @Singleton
+    fun provideSleepTimerDao(db: MusicDatabase) = db.sleepTimerDao()
+
+    @Provides
+    @Singleton
+    fun provideAppSettingsDao(db: MusicDatabase) = db.appSettingsDao()
+
+    @Provides
+    @Singleton
+    fun provideContext(@ApplicationContext context: Context): Context = context
+
+    @Provides
+    @Singleton
     fun provideMediaScanner(@ApplicationContext context: Context): MediaScanner {
         return MediaScanner(context)
     }

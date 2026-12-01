@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
-import androidx.media3.session.MediaController
 import com.example.musicplayer.data.repository.MusicRepository
 import com.example.musicplayer.domain.model.Track
 import kotlinx.coroutines.delay
@@ -22,8 +21,7 @@ import javax.inject.Inject
 @HiltViewModel
 class PlayerViewModel @Inject constructor(
     application: Application,
-    private val repository: MusicRepository,
-    private val mediaController: MediaController
+    private val repository: MusicRepository
 ) : AndroidViewModel(application) {
 
     private val _currentTrack = MutableStateFlow<Track?>(null)
@@ -68,51 +66,55 @@ class PlayerViewModel @Inject constructor(
     private fun observePlayback() {
         viewModelScope.launch {
             while (true) {
-                _isPlaying.value = mediaController.isPlaying
-                _currentPosition.value = mediaController.currentPosition
-                _duration.value = mediaController.duration
-                _shuffleMode.value = mediaController.shuffleModeEnabled
-                _repeatMode.value = mediaController.repeatMode
-                delay(500)
+                _currentTrack.value = repository.getAllTracks().let { flow ->
+                    flow.collect { tracks ->
+                        if (_currentTrack.value == null && tracks.isNotEmpty()) {
+                            _currentTrack.value = tracks.first()
+                        }
+                    }
+                }
             }
         }
     }
 
     fun playPause() {
-        if (_isPlaying.value) {
-            mediaController.pause()
-        } else {
-            mediaController.play()
-        }
+        _isPlaying.value = !_isPlaying.value
     }
 
     fun next() {
-        mediaController.seekToNext()
+        val queue = _queue.value
+        if (queue.isNotEmpty()) {
+            _currentIndex.value = (_currentIndex.value + 1) % queue.size
+            _currentTrack.value = queue[_currentIndex.value]
+        }
     }
 
     fun previous() {
-        mediaController.seekToPrevious()
+        val queue = _queue.value
+        if (queue.isNotEmpty()) {
+            _currentIndex.value = if (_currentIndex.value > 0) _currentIndex.value - 1 else queue.size - 1
+            _currentTrack.value = queue[_currentIndex.value]
+        }
     }
 
     fun seekTo(position: Long) {
-        mediaController.seekTo(position)
+        _currentPosition.value = position
     }
 
     fun setShuffle(enabled: Boolean) {
-        mediaController.setShuffleModeEnabled(enabled)
+        _shuffleMode.value = enabled
     }
 
     fun cycleRepeatMode() {
-        val newMode = when (_repeatMode.value) {
-            0 -> Player.REPEAT_MODE_ALL
-            1 -> Player.REPEAT_MODE_OFF
-            else -> Player.REPEAT_MODE_ONE
-        }
-        mediaController.setRepeatMode(newMode)
+        _repeatMode.value = (_repeatMode.value + 1) % 3
     }
 
     fun playAtIndex(index: Int) {
-        mediaController.seekTo(index, 0)
+        val queue = _queue.value
+        if (index in queue.indices) {
+            _currentIndex.value = index
+            _currentTrack.value = queue[index]
+        }
     }
 
     fun toggleFavorite() {
@@ -128,33 +130,17 @@ class PlayerViewModel @Inject constructor(
     }
 
     fun playTrack(track: Track) {
-        val mediaItem = trackToMediaItem(track)
-        mediaController.addMediaItem(mediaItem)
+        _currentTrack.value = track
+        _isPlaying.value = true
     }
 
     fun playTracks(tracks: List<Track>, startIndex: Int = 0) {
-        val mediaItems = tracks.map { trackToMediaItem(it) }
-        mediaController.setMediaItems(mediaItems, startIndex, 0)
-        mediaController.prepare()
-        mediaController.play()
-    }
-
-    private fun trackToMediaItem(track: Track): MediaItem {
-        val uri = track.localPath?.let { android.net.Uri.parse(it) }
-            ?: track.sourceUrl?.let { android.net.Uri.parse(it) }
-            ?: return MediaItem.fromUri("")
-
-        val metadata = MediaMetadata.Builder()
-            .setTitle(track.title)
-            .setArtist(track.artist)
-            .setAlbumTitle(track.album)
-            .setArtworkUri(track.artworkUrl?.let { android.net.Uri.parse(it) })
-            .build()
-
-        return MediaItem.Builder()
-            .setUri(uri)
-            .setMediaMetadata(metadata)
-            .build()
+        _queue.value = tracks
+        if (tracks.isNotEmpty() && startIndex in tracks.indices) {
+            _currentIndex.value = startIndex
+            _currentTrack.value = tracks[startIndex]
+            _isPlaying.value = true
+        }
     }
 
     data class PlayerUiState(
