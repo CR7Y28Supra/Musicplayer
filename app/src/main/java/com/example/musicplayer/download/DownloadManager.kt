@@ -8,6 +8,8 @@ import com.example.musicplayer.data.repository.MusicRepository
 import com.example.musicplayer.domain.model.Track
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -139,7 +141,7 @@ class DownloadManager(
                             updateProgress(track.id, DownloadProgress.Status.DOWNLOADING, progress, downloadedBytes, totalBytes)
                             
                             // Update repository periodically
-                            if (downloadedBytes % 102400 == 0) { // every 100KB
+                            if (downloadedBytes % 102400L == 0L) { // every 100KB
                                 repository.updateDownloadProgress(track.id, progress)
                             }
                         }

@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.media.audiofx.Equalizer
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -20,24 +19,18 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
-import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.session.MediaButtonReceiver
-import androidx.media3.session.MediaController
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionCommand
-import androidx.media3.session.SessionCommandGroup
 import androidx.media3.session.SessionResult
+import com.google.common.util.concurrent.Futures
+import com.google.common.util.concurrent.ListenableFuture
 import com.example.musicplayer.MainActivity
 import com.example.musicplayer.R
 import com.example.musicplayer.playback.equalizer.EqualizerProcessor
-import dagger.hilt.android.EntryPoint
-import dagger.hilt.android.InstallIn
-import dagger.hilt.android.components.SingletonComponent
 import javax.inject.Inject
-import javax.inject.Singleton
 
 @UnstableApi
 class MusicPlaybackService : MediaSessionService(), LifecycleObserver {
@@ -47,12 +40,6 @@ class MusicPlaybackService : MediaSessionService(), LifecycleObserver {
     private var notificationManager: NotificationManagerCompat? = null
     private var currentMediaItem: MediaItem? = null
     private var equalizerProcessor: EqualizerProcessor? = null
-
-    @InstallIn(SingletonComponent::class)
-    @EntryPoint
-    interface PlaybackServiceEntryPoint {
-        fun getPlaybackService(): MusicPlaybackService
-    }
 
     companion object {
         const val CHANNEL_ID = "music_playback_channel"
@@ -76,16 +63,11 @@ class MusicPlaybackService : MediaSessionService(), LifecycleObserver {
             .setAudioProcessors(arrayOf(equalizerProcessor!!))
             .build()
             
-        // Set session ID for system equalizer
         equalizerProcessor?.setSessionId(exoPlayer!!.audioSessionId)
 
         mediaSession = MediaSession.Builder(this, exoPlayer!!)
-            .setSessionCallback(MySessionCallback())
-            .setId("MusicPlaybackSession")
+            .setCallback(MySessionCallback())
             .build()
-
-        val controller = MediaController.Builder(this, mediaSession!!.sessionToken).build()
-        controller.setPlayer(exoPlayer!!)
 
         lifecycle.addObserver(this)
     }
@@ -100,8 +82,8 @@ class MusicPlaybackService : MediaSessionService(), LifecycleObserver {
         exoPlayer?.playWhenReady = false
     }
 
-    override fun onGetSession(controllerInfo: MediaController.ControllerInfo): MediaSession {
-        return mediaSession!!
+    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? {
+        return mediaSession
     }
 
     override fun onDestroy() {
@@ -132,7 +114,6 @@ class MusicPlaybackService : MediaSessionService(), LifecycleObserver {
         val metadata = mediaItem.mediaMetadata
         val title = metadata.title ?: "Unknown Title"
         val artist = metadata.artist ?: "Unknown Artist"
-        val artworkUri = metadata.artworkUri
 
         val pendingIntent = PendingIntent.getActivity(
             this,
@@ -153,50 +134,29 @@ class MusicPlaybackService : MediaSessionService(), LifecycleObserver {
             .setContentTitle(title)
             .setContentText(artist)
             .setSmallIcon(R.drawable.ic_music_note)
-            .setLargeIcon(loadArtwork(artworkUri))
             .setContentIntent(pendingIntent)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setPriority(NotificationCompat.PRIORITY_LOW)
-            .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
-            .setStyle(androidx.media.app.NotificationCompat.MediaStyle()
-                .setMediaSession(mediaSession?.sessionToken)
-                .setShowActionsInCompactView(0, 1, 2))
-            .addAction(createAction(R.drawable.ic_skip_previous, "Previous", ACTION_PREVIOUS))
             .addAction(playPauseAction)
+            .addAction(createAction(R.drawable.ic_skip_previous, "Previous", ACTION_PREVIOUS))
             .addAction(createAction(R.drawable.ic_skip_next, "Next", ACTION_NEXT))
-            .addAction(createAction(R.drawable.ic_stop, "Stop", ACTION_STOP))
-            .setOngoing(exoPlayer?.playWhenReady == true)
+            .setStyle(androidx.media.app.NotificationCompat.MediaStyle().setShowActionsInCompactView(0, 1, 2))
             .build()
 
         startForeground(NOTIFICATION_ID, notification)
     }
 
-    private fun createAction(iconRes: Int, title: String, action: String): NotificationCompat.Action {
-        val intent = Intent(this, MusicPlaybackService::class.java).apply {
-            this.action = action
-        }
-        val pendingIntent = PendingIntent.getService(
-            this, action.hashCode(), intent,
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
-        return NotificationCompat.Action.Builder(
-            iconRes, title, pendingIntent
-        ).build()
+    private fun createAction(icon: Int, title: String, action: String): NotificationCompat.Action {
+        val intent = Intent(this, MusicPlaybackService::class.java).apply { this.action = action }
+        val pendingIntent = PendingIntent.getService(this, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        return NotificationCompat.Action.Builder(icon, title, pendingIntent).build()
     }
 
-    private fun loadArtwork(uri: Uri?): Bitmap? {
-        return try {
-            uri?.let { contentResolver.openInputStream(it)?.use { BitmapFactory.decodeStream(it) } }
-        } catch (e: Exception) {
-            null
-        } ?: BitmapFactory.decodeResource(resources, R.drawable.ic_music_note_placeholder)
-    }
-
-    fun playMediaItem(item: MediaItem) {
-        currentMediaItem = item
-        exoPlayer?.setMediaItem(item)
+    fun playMediaItem(mediaItem: MediaItem) {
+        currentMediaItem = mediaItem
+        exoPlayer?.setMediaItem(mediaItem)
         exoPlayer?.prepare()
-        exoPlayer?.playWhenReady = true
+        exoPlayer?.play()
         updateNotification()
     }
 
@@ -215,7 +175,6 @@ class MusicPlaybackService : MediaSessionService(), LifecycleObserver {
 
     fun isPlaying(): Boolean = exoPlayer?.playWhenReady == true && exoPlayer?.playbackState == Player.STATE_READY
 
-    // Equalizer controls
     fun setEqualizerEnabled(enabled: Boolean) {
         equalizerProcessor?.setEnabled(enabled)
     }
@@ -224,52 +183,31 @@ class MusicPlaybackService : MediaSessionService(), LifecycleObserver {
         equalizerProcessor?.setGains(gains)
     }
 
-    inner class MySessionCallback : MediaSession.Callback() {
+    inner class MySessionCallback : MediaSession.Callback {
         override fun onAddMediaItems(
-            controller: MediaController,
+            mediaSession: MediaSession,
+            controller: MediaSession.ControllerInfo,
             mediaItems: List<MediaItem>
-        ): SessionResult {
+        ): ListenableFuture<List<MediaItem>> {
             mediaItems.firstOrNull()?.let { playMediaItem(it) }
-            return SessionResult(SessionResult.RESULT_SUCCESS)
-        }
-
-        override fun onSetPlayWhenReady(controller: MediaController, playWhenReady: Boolean): SessionResult {
-            exoPlayer?.playWhenReady = playWhenReady
-            updateNotification()
-            return SessionResult(SessionResult.RESULT_SUCCESS)
-        }
-
-        override fun onSeekTo(controller: MediaController, position: Long): SessionResult {
-            exoPlayer?.seekTo(position)
-            return SessionResult(SessionResult.RESULT_SUCCESS)
-        }
-
-        override fun onGetCommands(controller: MediaController): SessionCommandGroup {
-            return SessionCommandGroup(
-                SessionCommand.SESSION_COMMAND_PLAY,
-                SessionCommand.SESSION_COMMAND_PAUSE,
-                SessionCommand.SESSION_COMMAND_SEEK_TO,
-                SessionCommand.SESSION_COMMAND_SKIP_TO_NEXT,
-                SessionCommand.SESSION_COMMAND_SKIP_TO_PREVIOUS,
-                SessionCommand.SESSION_COMMAND_STOP
-            )
+            return Futures.immediateFuture(mediaItems)
         }
 
         override fun onCustomCommand(
-            session: MediaSession.SessionResult,
-            controller: MediaController,
-            customCommand: androidx.media3.session.SessionCommand,
+            mediaSession: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            customCommand: SessionCommand,
             args: Bundle
-        ): SessionResult {
+        ): ListenableFuture<SessionResult> {
             return when (customCommand.customAction) {
                 ACTION_EQUALIZER -> {
                     val enabled = args.getBoolean("enabled", false)
                     val gains = args.getFloatArray("gains") ?: floatArrayOf()
                     setEqualizerEnabled(enabled)
                     if (gains.isNotEmpty()) setEqualizerGains(gains)
-                    SessionResult(SessionResult.RESULT_SUCCESS)
+                    Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
                 }
-                else -> super.onCustomCommand(session, controller, customCommand, args)
+                else -> super.onCustomCommand(mediaSession, controller, customCommand, args)
             }
         }
     }
