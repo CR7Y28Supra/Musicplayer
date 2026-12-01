@@ -2,69 +2,35 @@ package com.example.musicplayer.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.musicplayer.R
 import com.example.musicplayer.ui.theme.Theme
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
-import androidx.compose.foundation.Image
+import com.example.musicplayer.ui.viewmodel.SettingsViewModel
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Timer
-import androidx.compose.material.icons.filled.Equalizer
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material.icons.filled.SettingsSystemDaydream
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.weight
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Checkbox
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -79,7 +45,7 @@ fun SettingsScreen(
                 title = { Text(stringResource(R.string.settings), fontWeight = FontWeight.Bold) },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
                 navigationIcon = {
-                    IconButton(onClick = { /* navigate back */ }) {
+                    IconButton(onClick = { }) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "Back")
                     }
                 }
@@ -114,22 +80,9 @@ fun SettingsSection(section: SettingsSectionData) {
             modifier = Modifier.fillMaxWidth(),
             elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 1.dp)
         ) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(0.dp)
-            ) {
-                section.items.forEachIndexed { index, item ->
-                    SettingsItem(
-                        item = item,
-                        isFirst = index == 0,
-                        isLast = index == section.items.lastIndex
-                    )
-                    if (index != section.items.lastIndex) {
-                        Divider(
-                            modifier = Modifier.padding(start = 72.dp, end = 16.dp),
-                            color = MaterialTheme.colorScheme.outlineVariant
-                        )
-                    }
+            Column(modifier = Modifier.fillMaxWidth()) {
+                section.items.forEach { item ->
+                    SettingsItem(item = item)
                 }
             }
         }
@@ -137,37 +90,18 @@ fun SettingsSection(section: SettingsSectionData) {
 }
 
 @Composable
-fun SettingsItem(
-    item: SettingsItemData,
-    isFirst: Boolean,
-    isLast: Boolean
-) {
-    val shape = when {
-        isFirst && isLast -> RoundedCornerShape(12.dp)
-        isFirst -> RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
-        isLast -> RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)
-        else -> RoundedCornerShape(0.dp)
-    }
-
-    ListItem(
+fun SettingsItem(item: SettingsItemData) {
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surface),
-        leading = {
-            Icon(
-                painter = painterResource(item.icon),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary
-            )
-        },
-        headlineContent = {
+            .padding(16.dp),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Column {
             Text(
                 text = item.title,
                 style = MaterialTheme.typography.bodyLarge
             )
-        },
-        supportingContent = {
             item.subtitle?.let {
                 Text(
                     text = it,
@@ -175,12 +109,8 @@ fun SettingsItem(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-        },
-        trailing = {
-            item.trailing?.invoke()
-        },
-        onClick = item.onClick
-    )
+        }
+    }
 }
 
 data class SettingsSectionData(
@@ -210,8 +140,7 @@ fun ThemeSelector(currentTheme: Int, onThemeChange: (Int) -> Unit) {
     ) {
         options.forEachIndexed { index, (_, label) ->
             OutlinedButton(
-                onClick = { onThemeChange(index) },
-                enabled = index != currentTheme
+                onClick = { onThemeChange(index) }
             ) {
                 Text(label)
             }
