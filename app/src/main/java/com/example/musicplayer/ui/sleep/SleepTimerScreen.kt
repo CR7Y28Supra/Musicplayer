@@ -71,13 +71,14 @@ fun SleepTimerScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     CircularProgressIndicator(
-                        progress = if (uiState.timer != null) {
-                            1f - (uiState.remainingMs.toFloat() / uiState.timer!!.durationMs)
-                        } else 0f,
+                        progress = {
+                            if (uiState.timer != null) {
+                                1f - (uiState.remainingMs.toFloat() / uiState.timer!!.durationMs)
+                            } else 0f
+                        },
                         modifier = Modifier.size(200.dp),
                         strokeWidth = 12.dp,
-                        color = MaterialTheme.colorScheme.primary,
-                        trackColor = MaterialTheme.colorScheme.surfaceVariant
+                        color = MaterialTheme.colorScheme.primary
                     )
                     
                     Column(
