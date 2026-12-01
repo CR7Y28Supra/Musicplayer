@@ -48,8 +48,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.QueueMusic
-import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material3.ExperimentalMaterial3Api
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -72,7 +70,7 @@ fun PlayerScreen(
                     },
                     actions = {
                         IconButton(onClick = { }) {
-                            Icon(Icons.Default.QueueMusic, contentDescription = "Queue")
+                            Icon(Icons.Default.Add, contentDescription = "Queue")
                         }
                     }
                 )
@@ -142,7 +140,7 @@ fun PlayerScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(onClick = { viewModel.setShuffle(!uiState.shuffleMode) }) {
-                        Icon(Icons.Default.Shuffle, contentDescription = stringResource(R.string.shuffle), tint = if (uiState.shuffleMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(Icons.Default.Add, contentDescription = stringResource(R.string.shuffle), tint = if (uiState.shuffleMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     IconButton(onClick = { viewModel.previous() }) {
                         Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.previous))
