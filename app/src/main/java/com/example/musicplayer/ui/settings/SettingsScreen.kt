@@ -211,9 +211,9 @@ fun ThemeSelector(currentTheme: Int, onThemeChange: (Int) -> Unit) {
         singleChoice = true
     ) {
         options.forEachIndexed { index, (_, label) ->
-            SegmentedButtonDefaults.Segment(
+            SegmentedButtonDefaults.Item(
                 label = { Text(label) },
-                isSelected = index == currentTheme,
+                selected = index == currentTheme,
                 onClick = { onThemeChange(index) }
             )
         }
