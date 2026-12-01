@@ -37,8 +37,8 @@ import com.example.musicplayer.ui.viewmodel.SleepTimerViewModel
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Delete
 
 @Composable
 fun SleepTimerScreen(
@@ -136,7 +136,7 @@ fun SleepTimerScreen(
                         onClick = { viewModel.cancelTimer() },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(Icons.Default.Stop, contentDescription = "Cancel")
+                        Icon(Icons.Default.Clear, contentDescription = "Cancel")
                         Text("Cancel Timer")
                     }
                 }
@@ -159,7 +159,7 @@ fun CustomTimerInput(viewModel: SleepTimerViewModel) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = { minutes = maxOf(1, minutes - 1) }) {
-                Icon(Icons.Default.Remove, contentDescription = "Decrease")
+                Icon(Icons.Default.Delete, contentDescription = "Decrease")
             }
             Text(
                 text = "$minutes min",
