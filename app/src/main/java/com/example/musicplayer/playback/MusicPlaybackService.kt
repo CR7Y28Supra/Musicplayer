@@ -126,7 +126,6 @@ class MusicPlaybackService : MediaSessionService(), LifecycleObserver {
             .addAction(playPauseAction)
             .addAction(createAction(R.drawable.ic_skip_previous, "Previous", ACTION_PREVIOUS))
             .addAction(createAction(R.drawable.ic_skip_next, "Next", ACTION_NEXT))
-            .setStyle(NotificationCompat.MediaStyle())
             .build()
 
         startForeground(NOTIFICATION_ID, notification)
