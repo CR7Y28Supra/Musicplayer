@@ -57,12 +57,10 @@ class MusicPlaybackService : MediaSessionService(), LifecycleObserver {
         notificationManager = NotificationManagerCompat.from(this)
         createNotificationChannel()
 
-        equalizerProcessor = EqualizerProcessor()
-        
         exoPlayer = ExoPlayer.Builder(this)
-            .setAudioProcessors(arrayOf(equalizerProcessor!!))
             .build()
             
+        equalizerProcessor = EqualizerProcessor()
         equalizerProcessor?.setSessionId(exoPlayer!!.audioSessionId)
 
         mediaSession = MediaSession.Builder(this, exoPlayer!!)

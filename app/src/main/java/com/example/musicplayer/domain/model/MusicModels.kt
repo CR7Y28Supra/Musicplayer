@@ -3,55 +3,41 @@ package com.example.musicplayer.domain.model
 import com.example.musicplayer.data.database.TrackEntity
 import com.example.musicplayer.data.database.PlaylistEntity
 import com.example.musicplayer.data.database.EqualizerPresetEntity
+import com.example.musicplayer.data.database.SleepTimerEntity
 
 data class Track(
     val id: String,
     val title: String,
     val artist: String,
-    val album: String,
+    val album: String?,
     val duration: Long,
-    val data: String,
-    val albumArtUri: String?,
-    val isFavorite: Boolean = false,
+    val artworkUrl: String?,
+    val sourceUrl: String?,
+    val localPath: String?,
     val isDownloaded: Boolean = false,
-    val downloadPath: String? = null,
+    val downloadProgress: Float = 0f,
+    val dateAdded: Long = System.currentTimeMillis(),
+    val lastPlayed: Long = 0,
     val playCount: Int = 0,
-    val lastPlayed: Long = 0
+    val genre: String?,
+    val year: Int?,
+    val trackNumber: Int?,
+    val albumArtist: String?,
+    val composer: String?,
+    val lyrics: String?
 ) {
-    fun toEntity(): TrackEntity {
-        return TrackEntity(
-            id = id,
-            title = title,
-            artist = artist,
-            album = album,
-            duration = duration,
-            data = data,
-            albumArtUri = albumArtUri,
-            isFavorite = isFavorite,
-            isDownloaded = isDownloaded,
-            downloadPath = downloadPath,
-            playCount = playCount,
-            lastPlayed = lastPlayed
-        )
-    }
+    fun toEntity(): TrackEntity = TrackEntity(
+        id, title, artist, album, duration, artworkUrl, sourceUrl, localPath,
+        isDownloaded, downloadProgress, dateAdded, lastPlayed, playCount,
+        genre, year, trackNumber, albumArtist, composer, lyrics
+    )
 
     companion object {
-        fun fromEntity(entity: TrackEntity): Track {
-            return Track(
-                id = entity.id,
-                title = entity.title,
-                artist = entity.artist,
-                album = entity.album,
-                duration = entity.duration,
-                data = entity.data,
-                albumArtUri = entity.albumArtUri,
-                isFavorite = entity.isFavorite,
-                isDownloaded = entity.isDownloaded,
-                downloadPath = entity.downloadPath,
-                playCount = entity.playCount,
-                lastPlayed = entity.lastPlayed
-            )
-        }
+        fun fromEntity(e: TrackEntity): Track = Track(
+            e.id, e.title, e.artist, e.album, e.duration, e.artworkUrl, e.sourceUrl, e.localPath,
+            e.isDownloaded, e.downloadProgress, e.dateAdded, e.lastPlayed, e.playCount,
+            e.genre, e.year, e.trackNumber, e.albumArtist, e.composer, e.lyrics
+        )
     }
 }
 
@@ -66,34 +52,16 @@ data class Playlist(
     val isSmart: Boolean = false,
     val smartCriteria: String?
 ) {
-    fun toEntity(): PlaylistEntity {
-        return PlaylistEntity(
-            id = id,
-            name = name,
-            description = description,
-            artworkUrl = artworkUrl,
-            trackIds = trackIds.joinToString(","),
-            dateCreated = dateCreated,
-            dateModified = dateModified,
-            isSmart = isSmart,
-            smartCriteria = smartCriteria
-        )
-    }
+    fun toEntity(): PlaylistEntity = PlaylistEntity(
+        id, name, description, artworkUrl, trackIds.joinToString(","),
+        dateCreated, dateModified, isSmart, smartCriteria
+    )
 
     companion object {
-        fun fromEntity(entity: PlaylistEntity): Playlist {
-            return Playlist(
-                id = entity.id,
-                name = entity.name,
-                description = entity.description,
-                artworkUrl = entity.artworkUrl,
-                trackIds = if (entity.trackIds.isEmpty()) emptyList() else entity.trackIds.split(","),
-                dateCreated = entity.dateCreated,
-                dateModified = entity.dateModified,
-                isSmart = entity.isSmart,
-                smartCriteria = entity.smartCriteria
-            )
-        }
+        fun fromEntity(e: PlaylistEntity, trackIds: List<String> = emptyList()): Playlist = Playlist(
+            e.id, e.name, e.description, e.artworkUrl, trackIds,
+            e.dateCreated, e.dateModified, e.isSmart, e.smartCriteria
+        )
     }
 }
 
@@ -103,35 +71,26 @@ data class EqualizerPreset(
     val bands: FloatArray,
     val isSystem: Boolean = false
 ) {
-    fun toEntity(): EqualizerPresetEntity {
-        return EqualizerPresetEntity(
-            id = id,
-            name = name,
-            bands = bands.joinToString(",") { it.toString() },
-            isSystem = isSystem
-        )
-    }
+    fun toEntity(): EqualizerPresetEntity = EqualizerPresetEntity(
+        id, name, bands.joinToString(",") { it.toString() }, isSystem
+    )
 
     companion object {
-        fun fromEntity(entity: EqualizerPresetEntity): EqualizerPreset {
-            val bandList = if (entity.bands.isEmpty()) emptyList() else entity.bands.split(",").map { it.toFloatOrNull() ?: 0f }
-            return EqualizerPreset(
-                id = entity.id,
-                name = entity.name,
-                bands = bandList.toFloatArray(),
-                isSystem = entity.isSystem
-            )
+        fun fromEntity(e: EqualizerPresetEntity): EqualizerPreset {
+            val b = if (e.bands.isEmpty()) emptyList() else e.bands.split(",").map { it.toFloatOrNull() ?: 0f }
+            return EqualizerPreset(e.id, e.name, b.toFloatArray(), e.isSystem)
         }
     }
 }
 
 data class SleepTimer(
-    val id: String = "1",
-    val triggerTime: Long,
-    val pauseAtSongEnd: Boolean
+    val id: String = "default",
+    val durationMs: Long,
+    val endTimeMs: Long,
+    val isActive: Boolean = false
 ) {
-    fun toEntity() = com.example.musicplayer.data.database.SleepTimerEntity(id, triggerTime, pauseAtSongEnd)
+    fun toEntity() = SleepTimerEntity(id, durationMs, endTimeMs, isActive)
     companion object {
-        fun fromEntity(entity: com.example.musicplayer.data.database.SleepTimerEntity) = SleepTimer(entity.id, entity.triggerTime, entity.pauseAtSongEnd)
+        fun fromEntity(e: SleepTimerEntity) = SleepTimer(e.id, e.durationMs, e.endTimeMs, e.isActive)
     }
 }
