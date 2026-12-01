@@ -66,8 +66,7 @@ class MusicPlaybackService : MediaSessionService(), LifecycleObserver {
         mediaSession = MediaSession.Builder(this, exoPlayer!!)
             .setCallback(MySessionCallback())
             .build()
-
-        mediaSession = MediaSession.Builder(this, exoPlayer!!)
+    }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? {
         return mediaSession
