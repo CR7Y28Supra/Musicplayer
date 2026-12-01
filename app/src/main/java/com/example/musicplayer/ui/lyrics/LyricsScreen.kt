@@ -2,45 +2,40 @@ package com.example.musicplayer.ui.lyrics
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Card
-import androidx.compose.material3.Divider
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.musicplayer.R
-import com.example.musicplayer.ui.lyrics.LyricsViewModel
 import com.example.musicplayer.ui.theme.Theme
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Lyrics
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.foundation.layout.Row
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.material.icons.filled.Search
 
 @Composable
 fun LyricsScreen(
@@ -71,23 +66,24 @@ fun LyricsScreen(
             )
 
             Box(modifier = Modifier.fillMaxSize()) {
-                if (uiState.isLoading) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        androidx.compose.material3.CircularProgressIndicator()
+                when {
+                    uiState.isLoading -> {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator()
+                        }
                     }
-                } else if (uiState.lyrics == null || uiState.lyrics!!.lines.isEmpty()) {
-                    EmptyLyricsState(
-                        error = uiState.error,
-                        onSearchClick = { }
-                    )
-                } else {
-                    LyricsContent(
-                        lyrics = uiState.lyrics!!,
-                        currentLineIndex = uiState.currentLineIndex
-                    )
+                    uiState.error != null -> {
+                        EmptyLyricsState(error = uiState.error, onSearchClick = { })
+                    }
+                    uiState.lyrics == null || uiState.lyrics!!.lines.isEmpty() -> {
+                        EmptyLyricsState(error = null, onSearchClick = { })
+                    }
+                    else -> {
+                        LyricsContent(
+                            lyrics = uiState.lyrics!!,
+                            currentLineIndex = uiState.currentLineIndex
+                        )
+                    }
                 }
             }
         }
@@ -95,20 +91,11 @@ fun LyricsScreen(
 }
 
 @Composable
-fun EmptyLyricsState(
-    error: String?,
-    onSearchClick: () -> Unit
-) {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
+fun EmptyLyricsState(error: String?, onSearchClick: () -> Unit) {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Icon(
-                painter = androidx.compose.ui.res.painterResource(R.drawable.ic_music_note),
+                painter = painterResource(R.drawable.ic_music_note),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                 modifier = Modifier.size(64.dp)
@@ -119,7 +106,7 @@ fun EmptyLyricsState(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
-            androidx.compose.material3.FilledButton(onClick = onSearchClick) {
+            FilledButton(onClick = onSearchClick) {
                 Text("Search Online")
             }
         }
@@ -127,30 +114,23 @@ fun EmptyLyricsState(
 }
 
 @Composable
-fun LyricsContent(
-    lyrics: LyricsViewModel.LyricsData,
-    currentLineIndex: Int
-) {
+fun LyricsContent(lyrics: LyricsViewModel.LyricsData, currentLineIndex: Int) {
     LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        reverseLayout = false
+        modifier = Modifier.fillMaxSize().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        itemsIndexed(lyrics.lines) { index: Int, line: LyricsViewModel.LyricsLine ->
+        itemsIndexed(lyrics.lines) { index, line ->
             val isCurrent = index == currentLineIndex
             val textColor = if (isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-            val fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal
+            val elevation = if (isCurrent) CardDefaults.cardElevation(defaultElevation = 4.dp) else CardDefaults.cardElevation(defaultElevation = 1.dp)
+            val bgColor = if (isCurrent) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
 
             Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(if (isCurrent) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface),
-                elevation = if (isCurrent) 4.dp else 1.dp
+                modifier = Modifier.fillMaxWidth().background(bgColor),
+                elevation = elevation
             ) {
                 Text(
-                    text = if (line.text.isEmpty()) "♪" else line.text,
+                    text = if (line.text.isEmpty()) "\u266A" else line.text,
                     style = MaterialTheme.typography.bodyLarge.copy(
                         color = textColor,
                         fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal
