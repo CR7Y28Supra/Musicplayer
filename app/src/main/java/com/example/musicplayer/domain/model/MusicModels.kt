@@ -1,79 +1,60 @@
 package com.example.musicplayer.domain.model
 
-import kotlinx.serialization.Serializable
+import com.example.musicplayer.data.database.TrackEntity
+import com.example.musicplayer.data.database.PlaylistEntity
+import com.example.musicplayer.data.database.EqualizerPresetEntity
 
-@Serializable
 data class Track(
     val id: String,
     val title: String,
     val artist: String,
-    val album: String?,
+    val album: String,
     val duration: Long,
-    val artworkUrl: String?,
-    val sourceUrl: String?,
-    val localPath: String?,
+    val data: String,
+    val albumArtUri: String?,
+    val isFavorite: Boolean = false,
     val isDownloaded: Boolean = false,
-    val downloadProgress: Float = 0f,
-    val dateAdded: Long = System.currentTimeMillis(),
-    val lastPlayed: Long = 0,
+    val downloadPath: String? = null,
     val playCount: Int = 0,
-    val genre: String?,
-    val year: Int?,
-    val trackNumber: Int?,
-    val albumArtist: String?,
-    val composer: String?,
-    val lyrics: String?
+    val lastPlayed: Long = 0
 ) {
-    fun toEntity() = com.example.musicplayer.data.database.TrackEntity(
-        id = id,
-        title = title,
-        artist = artist,
-        album = album,
-        duration = duration,
-        artworkUrl = artworkUrl,
-        sourceUrl = sourceUrl,
-        localPath = localPath,
-        isDownloaded = isDownloaded,
-        downloadProgress = downloadProgress,
-        dateAdded = dateAdded,
-        lastPlayed = lastPlayed,
-        playCount = playCount,
-        genre = genre,
-        year = year,
-        trackNumber = trackNumber,
-        albumArtist = albumArtist,
-        composer = composer,
-        lyrics = lyrics
-    )
+    fun toEntity(): TrackEntity {
+        return TrackEntity(
+            id = id,
+            title = title,
+            artist = artist,
+            album = album,
+            duration = duration,
+            data = data,
+            albumArtUri = albumArtUri,
+            isFavorite = isFavorite,
+            isDownloaded = isDownloaded,
+            downloadPath = downloadPath,
+            playCount = playCount,
+            lastPlayed = lastPlayed
+        )
+    }
 
     companion object {
-        fun fromEntity(entity: com.example.musicplayer.data.database.TrackEntity): Track {
+        fun fromEntity(entity: TrackEntity): Track {
             return Track(
                 id = entity.id,
                 title = entity.title,
                 artist = entity.artist,
                 album = entity.album,
                 duration = entity.duration,
-                artworkUrl = entity.artworkUrl,
-                sourceUrl = entity.sourceUrl,
-                localPath = entity.localPath,
+                data = entity.data,
+                albumArtUri = entity.albumArtUri,
+                isFavorite = entity.isFavorite,
                 isDownloaded = entity.isDownloaded,
-                downloadProgress = entity.downloadProgress,
-                dateAdded = entity.dateAdded,
-                lastPlayed = entity.lastPlayed,
+                downloadPath = entity.downloadPath,
                 playCount = entity.playCount,
-                genre = entity.genre,
-                year = entity.year,
-                trackNumber = entity.trackNumber,
-                albumArtist = entity.albumArtist,
-                composer = entity.composer,
-                lyrics = entity.lyrics
+                lastPlayed = entity.lastPlayed
             )
         }
     }
 }
 
-@Serializable
 data class Playlist(
     val id: String,
     val name: String,
@@ -85,13 +66,13 @@ data class Playlist(
     val isSmart: Boolean = false,
     val smartCriteria: String?
 ) {
-    fun toEntity(): com.example.musicplayer.data.database.PlaylistEntity {
-        return com.example.musicplayer.data.database.PlaylistEntity(
+    fun toEntity(): PlaylistEntity {
+        return PlaylistEntity(
             id = id,
             name = name,
             description = description,
             artworkUrl = artworkUrl,
-            trackIds = kotlinx.serialization.json.Json.encodeToString(kotlinx.serialization.builtins.ListSerializer(kotlinx.serialization.builtins.StringSerializer()), trackIds),
+            trackIds = trackIds.joinToString(","),
             dateCreated = dateCreated,
             dateModified = dateModified,
             isSmart = isSmart,
@@ -100,16 +81,13 @@ data class Playlist(
     }
 
     companion object {
-        fun fromEntity(
-            entity: com.example.musicplayer.data.database.PlaylistEntity,
-            trackIds = kotlinx.serialization.json.Json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(kotlinx.serialization.builtins.StringSerializer()), entity.trackIds)
-        ): Playlist {
+        fun fromEntity(entity: PlaylistEntity): Playlist {
             return Playlist(
                 id = entity.id,
                 name = entity.name,
                 description = entity.description,
                 artworkUrl = entity.artworkUrl,
-                trackIds = trackIds,
+                trackIds = if (entity.trackIds.isEmpty()) emptyList() else entity.trackIds.split(","),
                 dateCreated = entity.dateCreated,
                 dateModified = entity.dateModified,
                 isSmart = entity.isSmart,
@@ -119,74 +97,41 @@ data class Playlist(
     }
 }
 
-@Serializable
 data class EqualizerPreset(
     val id: String,
     val name: String,
     val bands: FloatArray,
     val isSystem: Boolean = false
 ) {
-    fun toEntity(): com.example.musicplayer.data.database.EqualizerPresetEntity {
-        return com.example.musicplayer.data.database.EqualizerPresetEntity(
+    fun toEntity(): EqualizerPresetEntity {
+        return EqualizerPresetEntity(
             id = id,
             name = name,
-            bands = kotlinx.serialization.json.Json.encodeToString(kotlinx.serialization.builtins.ListSerializer(kotlinx.serialization.builtins.FloatSerializer()), bands.toList()),
+            bands = bands.joinToString(",") { it.toString() },
             isSystem = isSystem
         )
     }
 
     companion object {
-        fun fromEntity(entity: com.example.musicplayer.data.database.EqualizerPresetEntity): EqualizerPreset {
+        fun fromEntity(entity: EqualizerPresetEntity): EqualizerPreset {
+            val bandList = if (entity.bands.isEmpty()) emptyList() else entity.bands.split(",").map { it.toFloatOrNull() ?: 0f }
             return EqualizerPreset(
                 id = entity.id,
                 name = entity.name,
-                bands = kotlinx.serialization.json.Json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(kotlinx.serialization.builtins.FloatSerializer()), entity.bands).toFloatArray(),
+                bands = bandList.toFloatArray(),
                 isSystem = entity.isSystem
             )
         }
     }
 }
 
-@Serializable
 data class SleepTimer(
-    val id: String,
-    val durationMs: Long,
-    val endTimeMs: Long,
-    val isActive: Boolean = false
+    val id: String = "1",
+    val triggerTime: Long,
+    val pauseAtSongEnd: Boolean
 ) {
-    fun toEntity(): com.example.musicplayer.data.database.SleepTimerEntity {
-        return com.example.musicplayer.data.database.SleepTimerEntity(
-            id = id,
-            durationMs = durationMs,
-            endTimeMs = endTimeMs,
-            isActive = isActive
-        )
-    }
-
+    fun toEntity() = com.example.musicplayer.data.database.SleepTimerEntity(id, triggerTime, pauseAtSongEnd)
     companion object {
-        fun fromEntity(entity: com.example.musicplayer.data.database.SleepTimerEntity): SleepTimer {
-            return SleepTimer(
-                id = entity.id,
-                durationMs = entity.durationMs,
-                endTimeMs = entity.endTimeMs,
-                isActive = entity.isActive
-            )
-        }
-    }
-}
-
-@Serializable
-data class AppSettings(
-    val key: String,
-    val value: String
-) {
-    fun toEntity(): com.example.musicplayer.data.database.AppSettingsEntity {
-        return com.example.musicplayer.data.database.AppSettingsEntity(key = key, value = value)
-    }
-
-    companion object {
-        fun fromEntity(entity: com.example.musicplayer.data.database.AppSettingsEntity): AppSettings {
-            return AppSettings(key = entity.key, value = entity.value)
-        }
+        fun fromEntity(entity: com.example.musicplayer.data.database.SleepTimerEntity) = SleepTimer(entity.id, entity.triggerTime, entity.pauseAtSongEnd)
     }
 }
