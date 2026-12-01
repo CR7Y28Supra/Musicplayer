@@ -81,7 +81,8 @@ interface PlaylistDao {
         val remaining = getPlaylistTrackIdsBlocking(playlistId)
         remaining.forEachIndexed { index, ref ->
             if (ref.position != index) {
-                update(PlaylistTrackCrossRef(ref.playlistId, ref.trackId, index))
+                // Update the cross-ref table directly, not PlaylistEntity
+                insertTrackRefs(listOf(PlaylistTrackCrossRef(ref.playlistId, ref.trackId, index)))
             }
         }
         // Update playlist dateModified

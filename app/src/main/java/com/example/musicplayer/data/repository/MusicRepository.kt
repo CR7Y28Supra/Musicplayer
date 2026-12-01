@@ -158,9 +158,8 @@ class MusicRepository @Inject constructor(
     suspend fun updateEqualizerPreset(preset: EqualizerPreset) = equalizerPresetDao.update(preset.toEntity())
 
     suspend fun deleteEqualizerPreset(id: String) {
-        equalizerPresetDao.getById(id).take(1).collect { preset ->
-            preset?.let { equalizerPresetDao.delete(it.toEntity()) }
-        }
+        val preset = equalizerPresetDao.getByIdBlocking(id)
+        preset?.let { equalizerPresetDao.delete(it) }
     }
 
     // Sleep timer
@@ -169,9 +168,8 @@ class MusicRepository @Inject constructor(
     suspend fun setSleepTimer(timer: SleepTimer) = sleepTimerDao.insert(timer.toEntity())
 
     suspend fun cancelSleepTimer() {
-        sleepTimerDao.getActive().take(1).collect { timer ->
-            timer?.let { sleepTimerDao.delete(it.toEntity()) }
-        }
+        val timer = sleepTimerDao.getActiveBlocking()
+        timer?.let { sleepTimerDao.delete(it) }
     }
 
     // App settings
