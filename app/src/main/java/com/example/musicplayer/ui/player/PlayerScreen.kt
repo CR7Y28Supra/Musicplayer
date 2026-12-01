@@ -50,8 +50,6 @@ import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.QueueMusic
-import androidx.compose.material.icons.filled.Repeat
-import androidx.compose.material.icons.filled.RepeatOne
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
@@ -159,7 +157,7 @@ fun PlayerScreen(
                         Icon(Icons.Default.SkipNext, contentDescription = stringResource(R.string.next))
                     }
                     IconButton(onClick = { viewModel.cycleRepeatMode() }) {
-                        Icon(if (uiState.repeatMode == 1) Icons.Default.RepeatOne else Icons.Default.Repeat, contentDescription = stringResource(R.string.repeat), tint = if (uiState.repeatMode != 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(if (uiState.repeatMode == 1) Icons.Default.Delete else Icons.Default.Add, contentDescription = stringResource(R.string.repeat), tint = if (uiState.repeatMode != 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
 
