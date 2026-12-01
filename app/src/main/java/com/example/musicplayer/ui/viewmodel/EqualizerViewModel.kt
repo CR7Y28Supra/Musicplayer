@@ -79,7 +79,7 @@ class EqualizerViewModel @Inject constructor(
         _selectedPresetId.value = null
         viewModelScope.launch {
             val list = newGains.toList()
-            repository.setSetting("eq_gains", kotlinx.serialization.json.Json.encodeToString(list))
+            repository.setSetting("eq_gains", kotlinx.serialization.json.Json.encodeToString(kotlinx.serialization.builtins.serializer<List<Float>>(), list))
         }
     }
 
@@ -91,7 +91,7 @@ class EqualizerViewModel @Inject constructor(
             viewModelScope.launch {
                 repository.setSetting("eq_preset", presetId)
                 val list = it.bands.toList()
-                repository.setSetting("eq_gains", kotlinx.serialization.json.Json.encodeToString(list))
+                repository.setSetting("eq_gains", kotlinx.serialization.json.Json.encodeToString(kotlinx.serialization.builtins.serializer<List<Float>>(), list))
             }
         }
     }
@@ -102,7 +102,7 @@ class EqualizerViewModel @Inject constructor(
         viewModelScope.launch {
             repository.setSetting("eq_preset", "flat")
             val list = List(10) { 0f }
-            repository.setSetting("eq_gains", kotlinx.serialization.json.Json.encodeToString(list))
+            repository.setSetting("eq_gains", kotlinx.serialization.json.Json.encodeToString(kotlinx.serialization.builtins.serializer<List<Float>>(), list))
         }
     }
 
