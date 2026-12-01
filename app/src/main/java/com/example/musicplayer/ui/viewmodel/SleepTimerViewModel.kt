@@ -10,6 +10,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -30,7 +32,7 @@ class SleepTimerViewModel @Inject constructor(
         _timer, _remainingMs, _isRunning
     ) { timer, remaining, running ->
         SleepTimerUiState(timer, remaining, running, presetDurations)
-    }
+    }.stateIn(viewModelScope, SharingStarted.Lazily, SleepTimerUiState())
 
     init {
         loadActiveTimer()

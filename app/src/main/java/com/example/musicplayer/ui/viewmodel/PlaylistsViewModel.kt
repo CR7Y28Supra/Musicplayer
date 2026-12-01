@@ -7,6 +7,8 @@ import com.example.musicplayer.domain.model.Playlist
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -22,7 +24,7 @@ class PlaylistsViewModel @Inject constructor(
 
     val uiState: StateFlow<PlaylistsUiState> = combine(_playlists, _isLoading, _error) { playlists, isLoading, error ->
         PlaylistsUiState(playlists, isLoading, error)
-    }
+    }.stateIn(viewModelScope, SharingStarted.Lazily, PlaylistsUiState())
 
     init {
         loadPlaylists()

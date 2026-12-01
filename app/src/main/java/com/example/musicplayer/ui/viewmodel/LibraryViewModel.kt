@@ -7,6 +7,8 @@ import com.example.musicplayer.domain.model.Track
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -22,7 +24,7 @@ class LibraryViewModel @Inject constructor(
 
     val uiState: StateFlow<LibraryUiState> = combine(_tracks, _isLoading, _error) { tracks, isLoading, error ->
         LibraryUiState(tracks, isLoading, error)
-    }
+    }.stateIn(viewModelScope, SharingStarted.Lazily, LibraryUiState())
 
     init {
         loadTracks()
@@ -39,7 +41,6 @@ class LibraryViewModel @Inject constructor(
     }
 
     fun onPlayTrack(track: Track) {
-        // TODO: Implement playback via MediaController
     }
 
     fun refresh() {

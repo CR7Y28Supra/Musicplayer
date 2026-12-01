@@ -5,15 +5,15 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
-import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
-import androidx.media3.session.SessionCommand
 import com.example.musicplayer.data.repository.MusicRepository
 import com.example.musicplayer.domain.model.Track
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -30,7 +30,7 @@ class PlayerViewModel @Inject constructor(
     private val _currentPosition = MutableStateFlow(0L)
     private val _duration = MutableStateFlow(0L)
     private val _shuffleMode = MutableStateFlow(false)
-    private val _repeatMode = MutableStateFlow(0) // 0 = off, 1 = one, 2 = all
+    private val _repeatMode = MutableStateFlow(0)
     private val _queue = MutableStateFlow<List<Track>>(emptyList())
     private val _currentIndex = MutableStateFlow(0)
     private val _isFavorite = MutableStateFlow(false)
@@ -40,7 +40,7 @@ class PlayerViewModel @Inject constructor(
         _shuffleMode, _repeatMode, _queue, _currentIndex, _isFavorite
     ) { track, isPlaying, position, duration, shuffle, repeat, queue, index, favorite ->
         PlayerUiState(track, isPlaying, position, duration, shuffle, repeat, queue, index, favorite)
-    }
+    }.stateIn(viewModelScope, SharingStarted.Lazily, PlayerUiState())
 
     init {
         observePlayback()
@@ -48,73 +48,13 @@ class PlayerViewModel @Inject constructor(
 
     private fun observePlayback() {
         viewModelScope.launch {
-            mediaController.playbackInfo.collect { info ->
-                _isPlaying.value = info.playbackState == Player.STATE_READY && info.playWhenReady
-                _currentPosition.value = info.currentPosition
-                _duration.value = info.duration
-                _repeatMode.value = info.repeatMode
-                _shuffleMode.value = info.shuffleModeEnabled
-            }
-        }
-
-        viewModelScope.launch {
-            mediaController.getCurrentMediaItem().collect { mediaItem ->
-                mediaItem?.mediaMetadata?.let { metadata ->
-                    val track = metadataToTrack(metadata)
-                    _currentTrack.value = track
-                    checkFavorite(track.id)
-                }
-            }
-        }
-
-        viewModelScope.launch {
-            mediaController.getQueue().collect { queue ->
-                // Convert MediaItems to Tracks
-                val tracks = queue.map { mediaItemToTrack(it) }
-                _queue.value = tracks
-            }
-        }
-
-        viewModelScope.launch {
-            mediaController.currentMediaItemIndex.collect { index ->
-                _currentIndex.value = index
-            }
-        }
-    }
-
-    private fun metadataToTrack(metadata: MediaMetadata): Track {
-        return Track(
-            id = metadata.mediaId ?: "",
-            title = metadata.title ?: "Unknown",
-            artist = metadata.artist ?: "Unknown",
-            album = metadata.album,
-            duration = metadata.duration ?: 0,
-            artworkUrl = metadata.artworkUri?.toString(),
-            sourceUrl = metadata.extras?.getString("sourceUrl"),
-            localPath = metadata.extras?.getString("localPath"),
-            isDownloaded = metadata.extras?.getBoolean("isDownloaded") == true
-        )
-    }
-
-    private fun mediaItemToTrack(item: MediaItem): Track {
-        val metadata = item.mediaMetadata
-        return Track(
-            id = metadata?.mediaId ?: "",
-            title = metadata?.title ?: "Unknown",
-            artist = metadata?.artist ?: "Unknown",
-            album = metadata?.album,
-            duration = metadata?.duration ?: 0,
-            artworkUrl = metadata?.artworkUri?.toString(),
-            sourceUrl = metadata?.extras?.getString("sourceUrl"),
-            localPath = metadata?.extras?.getString("localPath"),
-            isDownloaded = metadata?.extras?.getBoolean("isDownloaded") == true
-        )
-    }
-
-    private fun checkFavorite(trackId: String) {
-        viewModelScope.launch {
-            repository.isFavorite(trackId).collect { isFav ->
-                _isFavorite.value = isFav
+            while (true) {
+                _isPlaying.value = mediaController.isPlaying
+                _currentPosition.value = mediaController.currentPosition
+                _duration.value = mediaController.duration
+                _shuffleMode.value = mediaController.shuffleModeEnabled
+                _repeatMode.value = mediaController.repeatMode
+                kotlinx.coroutines.delay(500)
             }
         }
     }
@@ -158,12 +98,14 @@ class PlayerViewModel @Inject constructor(
 
     fun toggleFavorite() {
         val track = _currentTrack.value ?: return
-        if (_isFavorite.value) {
-            repository.removeFromFavorites(track.id)
-        } else {
-            repository.addToFavorites(track.id)
+        viewModelScope.launch {
+            if (_isFavorite.value) {
+                repository.removeFromFavorites(track.id)
+            } else {
+                repository.addToFavorites(track.id)
+            }
+            _isFavorite.value = !_isFavorite.value
         }
-        _isFavorite.value = !_isFavorite.value
     }
 
     fun playTrack(track: Track) {
@@ -173,28 +115,21 @@ class PlayerViewModel @Inject constructor(
 
     fun playTracks(tracks: List<Track>, startIndex: Int = 0) {
         val mediaItems = tracks.map { trackToMediaItem(it) }
-        mediaController.setMediaItems(mediaItems, startIndex = startIndex)
+        mediaController.setMediaItems(mediaItems, startIndex, 0)
         mediaController.prepare()
         mediaController.play()
     }
 
     private fun trackToMediaItem(track: Track): MediaItem {
-        val uri = track.localPath?.let { androidx.media3.common.util.Util.toUri(it) }
-            ?: track.sourceUrl?.let { androidx.media3.common.util.Util.toUri(it) }
+        val uri = track.localPath?.let { android.net.Uri.parse(it) }
+            ?: track.sourceUrl?.let { android.net.Uri.parse(it) }
             ?: return MediaItem.fromUri("")
 
         val metadata = MediaMetadata.Builder()
-            .setMediaId(track.id)
             .setTitle(track.title)
             .setArtist(track.artist)
-            .setAlbum(track.album)
-            .setDuration(track.duration)
-            .setArtworkUri(track.artworkUrl?.let { androidx.media3.common.util.Util.toUri(it) })
-            .setExtras(android.os.Bundle().apply {
-                putString("sourceUrl", track.sourceUrl ?: "")
-                putString("localPath", track.localPath ?: "")
-                putBoolean("isDownloaded", track.isDownloaded)
-            })
+            .setAlbumTitle(track.album)
+            .setArtworkUri(track.artworkUrl?.let { android.net.Uri.parse(it) })
             .build()
 
         return MediaItem.Builder()
