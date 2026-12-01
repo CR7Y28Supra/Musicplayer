@@ -232,11 +232,7 @@ fun CustomTimerInput(viewModel: SleepTimerViewModel) {
 
         FilledButton(
             onClick = { viewModel.startTimer(minutes) },
-            modifier = Modifier.fillMaxWidth(),
-            colors = androidx.compose.material3.ButtonDefaults.filledButtonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            )
+            modifier = Modifier.fillMaxWidth()
         ) {
             Text("Start Timer")
         }
