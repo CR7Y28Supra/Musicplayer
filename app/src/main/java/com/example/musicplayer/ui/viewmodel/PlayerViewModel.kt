@@ -65,13 +65,10 @@ class PlayerViewModel @Inject constructor(
 
     private fun observePlayback() {
         viewModelScope.launch {
-            while (true) {
-                _currentTrack.value = repository.getAllTracks().let { flow ->
-                    flow.collect { tracks ->
-                        if (_currentTrack.value == null && tracks.isNotEmpty()) {
-                            _currentTrack.value = tracks.first()
-                        }
-                    }
+            repository.getAllTracks().collect { tracks ->
+                if (_currentTrack.value == null && tracks.isNotEmpty()) {
+                    _currentTrack.value = tracks.first()
+                    _queue.value = tracks
                 }
             }
         }
