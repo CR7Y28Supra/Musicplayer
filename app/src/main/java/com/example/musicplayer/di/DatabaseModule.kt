@@ -9,7 +9,6 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import okhttp3.OkHttpClient
 import javax.inject.Singleton
 
 @Module
@@ -31,9 +30,8 @@ object DatabaseModule {
     @Singleton
     fun provideDownloadManager(
         @ApplicationContext context: Context,
-        repository: com.example.musicplayer.data.repository.MusicRepository,
-        okHttpClient: OkHttpClient
+        repository: com.example.musicplayer.data.repository.MusicRepository
     ): DownloadManager {
-        return DownloadManager(context, repository, okHttpClient)
+        return DownloadManager(context, repository)
     }
 }

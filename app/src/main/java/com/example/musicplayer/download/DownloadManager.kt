@@ -21,9 +21,13 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 class DownloadManager(
     private val context: Context,
-    private val repository: MusicRepository,
-    private val okHttpClient: OkHttpClient
+    private val repository: MusicRepository
 ) {
+    private val okHttpClient = OkHttpClient.Builder()
+        .connectTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
+        .readTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
+        .writeTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
+        .build()
 
     private val _downloads = MutableStateFlow<Map<String, DownloadProgress>>(emptyMap())
     val downloads: StateFlow<Map<String, DownloadProgress>> = _downloads
