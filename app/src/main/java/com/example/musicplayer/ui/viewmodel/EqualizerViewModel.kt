@@ -10,6 +10,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.launch
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.Json
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
@@ -57,7 +60,7 @@ class EqualizerViewModel @Inject constructor(
 
     private fun parseGains(json: String) {
         try {
-            val list = kotlinx.serialization.json.Json.decodeFromString<List<Float>>(json)
+            val list = Json.decodeFromString(ListSerializer(Float.serializer()), json)
             if (list.size == 10) {
                 _gains.value = list.toFloatArray()
             }
@@ -79,7 +82,7 @@ class EqualizerViewModel @Inject constructor(
         _selectedPresetId.value = null
         viewModelScope.launch {
             val list = newGains.toList()
-            repository.setSetting("eq_gains", kotlinx.serialization.json.Json.encodeToString(kotlinx.serialization.builtins.serializer<List<Float>>(), list))
+            repository.setSetting("eq_gains", Json.encodeToString(ListSerializer(Float.serializer()), list))
         }
     }
 
@@ -91,7 +94,7 @@ class EqualizerViewModel @Inject constructor(
             viewModelScope.launch {
                 repository.setSetting("eq_preset", presetId)
                 val list = it.bands.toList()
-                repository.setSetting("eq_gains", kotlinx.serialization.json.Json.encodeToString(kotlinx.serialization.builtins.serializer<List<Float>>(), list))
+                repository.setSetting("eq_gains", Json.encodeToString(ListSerializer(Float.serializer()), list))
             }
         }
     }
@@ -102,7 +105,7 @@ class EqualizerViewModel @Inject constructor(
         viewModelScope.launch {
             repository.setSetting("eq_preset", "flat")
             val list = List(10) { 0f }
-            repository.setSetting("eq_gains", kotlinx.serialization.json.Json.encodeToString(kotlinx.serialization.builtins.serializer<List<Float>>(), list))
+            repository.setSetting("eq_gains", Json.encodeToString(ListSerializer(Float.serializer()), list))
         }
     }
 
