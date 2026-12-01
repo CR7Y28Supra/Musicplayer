@@ -9,6 +9,7 @@ import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import com.example.musicplayer.data.repository.MusicRepository
 import com.example.musicplayer.domain.model.Track
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -36,10 +37,28 @@ class PlayerViewModel @Inject constructor(
     private val _isFavorite = MutableStateFlow(false)
 
     val uiState: StateFlow<PlayerUiState> = combine(
-        _currentTrack, _isPlaying, _currentPosition, _duration,
-        _shuffleMode, _repeatMode, _queue, _currentIndex, _isFavorite
-    ) { track, isPlaying, position, duration, shuffle, repeat, queue, index, favorite ->
-        PlayerUiState(track, isPlaying, position, duration, shuffle, repeat, queue, index, favorite)
+        _currentTrack,
+        _isPlaying,
+        _currentPosition,
+        _duration,
+        _shuffleMode,
+        _repeatMode,
+        _queue,
+        _currentIndex,
+        _isFavorite
+    ) { values ->
+        @Suppress("UNCHECKED_CAST")
+        PlayerUiState(
+            currentTrack = values[0] as Track?,
+            isPlaying = values[1] as Boolean,
+            currentPosition = values[2] as Long,
+            duration = values[3] as Long,
+            shuffleMode = values[4] as Boolean,
+            repeatMode = values[5] as Int,
+            queue = values[6] as List<Track>,
+            currentIndex = values[7] as Int,
+            isFavorite = values[8] as Boolean
+        )
     }.stateIn(viewModelScope, SharingStarted.Lazily, PlayerUiState())
 
     init {
@@ -54,7 +73,7 @@ class PlayerViewModel @Inject constructor(
                 _duration.value = mediaController.duration
                 _shuffleMode.value = mediaController.shuffleModeEnabled
                 _repeatMode.value = mediaController.repeatMode
-                kotlinx.coroutines.delay(500)
+                delay(500)
             }
         }
     }

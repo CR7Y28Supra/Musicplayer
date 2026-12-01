@@ -6,6 +6,9 @@ import com.example.musicplayer.data.repository.MusicRepository
 import com.example.musicplayer.domain.model.Track
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -24,18 +27,16 @@ class LyricsViewModel @Inject constructor(
         _lyrics, _currentLineIndex, _isLoading, _error
     ) { lyrics, currentIndex, loading, error ->
         LyricsUiState(lyrics, currentIndex, loading, error)
-    }
+    }.stateIn(viewModelScope, SharingStarted.Lazily, LyricsUiState())
 
     fun loadLyrics(track: Track) {
         viewModelScope.launch {
             _isLoading.value = true
             _error.value = null
             
-            // First check if lyrics are stored in track
             if (track.lyrics != null && track.lyrics!!.isNotBlank()) {
                 _lyrics.value = LyricsParser.parse(track.lyrics!!)
             } else {
-                // TODO: Fetch from online source (Genius, Musixmatch, etc.)
                 _lyrics.value = null
                 _error.value = "No lyrics available for this track"
             }
@@ -72,7 +73,6 @@ class LyricsViewModel @Inject constructor(
             var hasTimestamps = false
             
             lrcContent.lines().forEach { line ->
-                // Parse [mm:ss.xx] or [mm:ss] format
                 val timestampRegex = "\\[(\\d{1,2}):(\\d{2})[.:](\\d{1,3})?\\]".toRegex()
                 val matches = timestampRegex.findAll(line)
                 
@@ -90,16 +90,14 @@ class LyricsViewModel @Inject constructor(
                     } ?: 0L
                     
                     val timestampMs = (minutes * 60 + seconds) * 1000 + millis
-                    earliestTime = min(earliestTime, timestampMs)
+                    earliestTime = minOf(earliestTime, timestampMs)
                     
-                    // Remove this timestamp from text
                     text = text.replaceFirst(match.value, "")
                 }
                 
                 if (earliestTime != Long.MAX_VALUE && text.trim().isNotEmpty()) {
                     lines.add(LyricsLine(earliestTime, text.trim()))
                 } else if (!hasTimestamps && text.trim().isNotEmpty()) {
-                    // Plain text lyrics without timestamps
                     lines.add(LyricsLine(0, text.trim()))
                 }
             }
