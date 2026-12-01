@@ -221,12 +221,10 @@ fun CustomTimerInput(viewModel: SleepTimerViewModel) {
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             OutlinedButton(
-                onClick = { minutes = max(1, minutes - 5) },
-                modifier = Modifier.weight(1f)
+                onClick = { minutes = max(1, minutes - 5) }
             ) { Text("-5 min") }
             OutlinedButton(
-                onClick = { minutes = min(480, minutes + 5) },
-                modifier = Modifier.weight(1f)
+                onClick = { minutes = min(480, minutes + 5) }
             ) { Text("+5 min") }
         }
 
