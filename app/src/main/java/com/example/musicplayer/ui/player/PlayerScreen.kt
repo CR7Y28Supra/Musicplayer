@@ -47,12 +47,9 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.QueueMusic
 import androidx.compose.material.icons.filled.Shuffle
-import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.ExperimentalMaterial3Api
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -148,13 +145,13 @@ fun PlayerScreen(
                         Icon(Icons.Default.Shuffle, contentDescription = stringResource(R.string.shuffle), tint = if (uiState.shuffleMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     IconButton(onClick = { viewModel.previous() }) {
-                        Icon(Icons.Default.SkipPrevious, contentDescription = stringResource(R.string.previous))
+                        Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.previous))
                     }
                     IconButton(onClick = { viewModel.playPause() }, modifier = Modifier.size(64.dp)) {
-                        Icon(if (uiState.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, contentDescription = if (uiState.isPlaying) stringResource(R.string.pause) else stringResource(R.string.play), tint = MaterialTheme.colorScheme.primary)
+                        Icon(if (uiState.isPlaying) Icons.Default.Clear else Icons.Default.PlayArrow, contentDescription = if (uiState.isPlaying) stringResource(R.string.pause) else stringResource(R.string.play), tint = MaterialTheme.colorScheme.primary)
                     }
                     IconButton(onClick = { viewModel.next() }) {
-                        Icon(Icons.Default.SkipNext, contentDescription = stringResource(R.string.next))
+                        Icon(Icons.Default.Add, contentDescription = stringResource(R.string.next))
                     }
                     IconButton(onClick = { viewModel.cycleRepeatMode() }) {
                         Icon(if (uiState.repeatMode == 1) Icons.Default.Delete else Icons.Default.Add, contentDescription = stringResource(R.string.repeat), tint = if (uiState.repeatMode != 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
