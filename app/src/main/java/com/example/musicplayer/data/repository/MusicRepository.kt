@@ -6,6 +6,7 @@ import com.example.musicplayer.domain.model.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -81,7 +82,9 @@ class MusicRepository @Inject constructor(
                         Playlist.fromEntity(playlist, refs.map { it.trackId })
                     }
                 }
-            ) { *it }
+            ) { flows ->
+                flows.map { it }
+            }
         }
 
     fun getPlaylistById(id: String): Flow<Playlist?> = combine(
@@ -112,8 +115,11 @@ class MusicRepository @Inject constructor(
     // Recently played
     fun getRecentTracks(limit: Int = 50): Flow<List<Track>> = recentlyPlayedDao.getRecent(limit)
         .flatMapLatest { recent ->
-            combine(recent.map { it.trackId }.map { trackDao.getTrackById(it) }) { *it }
-                .map { it.filterNotNull().map { Track.fromEntity(it) } }
+            combine(
+                recent.map { it.trackId }.map { trackDao.getTrackById(it) }
+            ) { flows ->
+                flows.mapNotNull { it?.let { Track.fromEntity(it) } }
+            }
         }
 
     suspend fun addToRecentlyPlayed(trackId: String) = recentlyPlayedDao.insert(
@@ -125,8 +131,11 @@ class MusicRepository @Inject constructor(
     // Favorites
     fun getFavorites(): Flow<List<Track>> = favoriteDao.getAll()
         .flatMapLatest { favorites ->
-            combine(favorites.map { it.trackId }.map { trackDao.getTrackById(it) }) { *it }
-                .map { it.filterNotNull().map { Track.fromEntity(it) } }
+            combine(
+                favorites.map { it.trackId }.map { trackDao.getTrackById(it) }
+            ) { flows ->
+                flows.mapNotNull { it?.let { Track.fromEntity(it) } }
+            }
         }
 
     fun isFavorite(trackId: String): Flow<Boolean> = favoriteDao.isFavorite(trackId).map { it != null }
