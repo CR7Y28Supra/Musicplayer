@@ -7,6 +7,8 @@ import com.example.musicplayer.domain.model.EqualizerPreset
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -25,7 +27,7 @@ class EqualizerViewModel @Inject constructor(
         _enabled, _gains, _selectedPresetId, _presets
     ) { enabled, gains, presetId, presets ->
         EqualizerUiState(enabled, gains, presetId, presets)
-    }
+    }.stateIn(viewModelScope, SharingStarted.Lazily, EqualizerUiState())
 
     init {
         loadPresets()
@@ -36,7 +38,6 @@ class EqualizerViewModel @Inject constructor(
         viewModelScope.launch {
             repository.getEqualizerPresets().collect { presets ->
                 _presets.value = presets
-                // Add flat preset if not exists
                 if (presets.none { it.id == "flat" }) {
                     _presets.value = listOf(
                         EqualizerPreset("flat", "Flat", FloatArray(10) { 0f }, true)
@@ -61,7 +62,6 @@ class EqualizerViewModel @Inject constructor(
                 _gains.value = list.toFloatArray()
             }
         } catch (e: Exception) {
-            // Ignore parse errors
         }
     }
 
@@ -76,9 +76,10 @@ class EqualizerViewModel @Inject constructor(
         val newGains = _gains.value.copyOf()
         newGains[index] = gain.coerceIn(-15f, 15f)
         _gains.value = newGains
-        _selectedPresetId.value = null // Custom curve
+        _selectedPresetId.value = null
         viewModelScope.launch {
-            repository.setSetting("eq_gains", kotlinx.serialization.json.Json.encodeToString(newGains.toList()))
+            val list = newGains.toList()
+            repository.setSetting("eq_gains", kotlinx.serialization.json.Json.encodeToString(list))
         }
     }
 
@@ -89,7 +90,8 @@ class EqualizerViewModel @Inject constructor(
             _gains.value = it.bands.copyOf()
             viewModelScope.launch {
                 repository.setSetting("eq_preset", presetId)
-                repository.setSetting("eq_gains", kotlinx.serialization.json.Json.encodeToString(it.bands.toList()))
+                val list = it.bands.toList()
+                repository.setSetting("eq_gains", kotlinx.serialization.json.Json.encodeToString(list))
             }
         }
     }
@@ -99,7 +101,8 @@ class EqualizerViewModel @Inject constructor(
         _selectedPresetId.value = "flat"
         viewModelScope.launch {
             repository.setSetting("eq_preset", "flat")
-            repository.setSetting("eq_gains", kotlinx.serialization.json.Json.encodeToString(List(10) { 0f }))
+            val list = List(10) { 0f }
+            repository.setSetting("eq_gains", kotlinx.serialization.json.Json.encodeToString(list))
         }
     }
 
@@ -118,7 +121,6 @@ class EqualizerViewModel @Inject constructor(
         }
     }
 
-    // Frequency bands for 10-band equalizer (Hz)
     val bands = listOf(
         Band("32 Hz", "32", 0),
         Band("64 Hz", "64", 1),

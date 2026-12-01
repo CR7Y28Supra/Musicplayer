@@ -1,8 +1,9 @@
 package com.example.musicplayer.ui.theme
 
 import android.app.Activity
-import android.content.Context
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -13,7 +14,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
-import com.example.musicplayer.R
 
 private val DarkColorScheme = darkColorScheme(
     primary = Color(0xFFBB86FC),
@@ -62,7 +62,7 @@ fun Theme(
         (context as? Activity)?.let { activity ->
             val window = activity.window
             WindowCompat.setDecorFitsSystemWindows(window, false)
-            ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { view, insets ->
+            ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { v, insets ->
                 insets
             }
             window.statusBarColor = colorScheme.background.toArgb()
@@ -72,7 +72,7 @@ fun Theme(
 
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = Typography,
+        typography = Typography(),
         content = content
     )
 }
