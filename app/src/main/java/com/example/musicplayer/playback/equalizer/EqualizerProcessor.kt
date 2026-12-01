@@ -25,7 +25,7 @@ class EqualizerProcessor : AudioProcessor {
 
     override fun queueEndOfStream() {}
 
-    override fun getOutputStreamEnded(): Boolean = false
+    override fun isEnded(): Boolean = false
 
     override fun flush() {}
 

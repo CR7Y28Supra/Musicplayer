@@ -67,18 +67,7 @@ class MusicPlaybackService : MediaSessionService(), LifecycleObserver {
             .setCallback(MySessionCallback())
             .build()
 
-        lifecycle.addObserver(this)
-    }
-
-    @OnLifecycleEvent(Lifecycle.Event.ON_START)
-    fun onStart() {
-        exoPlayer?.playWhenReady = true
-    }
-
-    @OnLifecycleEvent(Lifecycle.Event.ON_STOP)
-    fun onStop() {
-        exoPlayer?.playWhenReady = false
-    }
+        mediaSession = MediaSession.Builder(this, exoPlayer!!)
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? {
         return mediaSession
@@ -138,7 +127,7 @@ class MusicPlaybackService : MediaSessionService(), LifecycleObserver {
             .addAction(playPauseAction)
             .addAction(createAction(R.drawable.ic_skip_previous, "Previous", ACTION_PREVIOUS))
             .addAction(createAction(R.drawable.ic_skip_next, "Next", ACTION_NEXT))
-            .setStyle(androidx.media.app.NotificationCompat.MediaStyle().setShowActionsInCompactView(0, 1, 2))
+            .setStyle(NotificationCompat.MediaStyle())
             .build()
 
         startForeground(NOTIFICATION_ID, notification)

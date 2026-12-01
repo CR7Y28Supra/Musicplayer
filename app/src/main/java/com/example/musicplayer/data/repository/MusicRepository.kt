@@ -158,7 +158,7 @@ class MusicRepository @Inject constructor(
     suspend fun updateEqualizerPreset(preset: EqualizerPreset) = equalizerPresetDao.update(preset.toEntity())
 
     suspend fun deleteEqualizerPreset(id: String) {
-        equalizerPresetDao.delete(EqualizerPresetEntity(id, "", floatArrayOf(), false))
+        equalizerPresetDao.delete(EqualizerPresetEntity(id, "", "", false))
     }
 
     // Sleep timer
